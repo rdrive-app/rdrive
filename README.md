@@ -13,16 +13,16 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ThinkerWen/rdrive/actions/workflows/ci.yml"><img src="https://github.com/ThinkerWen/rdrive/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/ThinkerWen/rdrive/releases"><img src="https://img.shields.io/github/v/release/ThinkerWen/rdrive?display_name=tag&sort=semver" alt="Release"></a>
-  <a href="https://hub.docker.com/r/thinkerwen/rdrive"><img src="https://img.shields.io/docker/pulls/thinkerwen/rdrive" alt="Docker Pulls"></a>
-  <a href="https://github.com/ThinkerWen/rdrive-app"><img src="https://img.shields.io/badge/App-Android-3DDC84?logo=android&logoColor=white" alt="RDrive App"></a>
+  <a href="https://github.com/rdrive-app/rdrive/actions/workflows/ci.yml"><img src="https://github.com/rdrive-app/rdrive/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/rdrive-app/rdrive/releases"><img src="https://img.shields.io/github/v/release/rdrive-app/rdrive?display_name=tag&sort=semver" alt="Release"></a>
+  <a href="https://hub.docker.com/r/geekfans/rdrive"><img src="https://img.shields.io/docker/pulls/geekfans/rdrive" alt="Docker Pulls"></a>
+  <a href="https://github.com/rdrive-app/rdrive-app"><img src="https://img.shields.io/badge/App-Android-3DDC84?logo=android&logoColor=white" alt="RDrive App"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="License"></a>
 </p>
 
 RDrive is built with Rust, Axum, SQLite, and React. The server handles files, media, sharing, storage, and incremental sync. The mobile app focuses on automatic gallery backup and media management.
 
-> Mobile app: [ThinkerWen/rdrive-app](https://github.com/ThinkerWen/rdrive-app)
+> Mobile app: [rdrive-app/rdrive-app](https://github.com/rdrive-app/rdrive-app)
 
 ## Features
 
@@ -40,10 +40,10 @@ RDrive is built with Rust, Axum, SQLite, and React. The server handles files, me
 
 ## Run with Docker Compose
 
-Images are published on [Docker Hub](https://hub.docker.com/r/thinkerwen/rdrive). Compose pulls the published image directly, so Rust and Node.js are not required on the host.
+Images are published on [Docker Hub](https://hub.docker.com/r/geekfans/rdrive). Compose pulls the published image directly, so Rust and Node.js are not required on the host.
 
 ```bash
-git clone https://github.com/ThinkerWen/rdrive.git
+git clone https://github.com/rdrive-app/rdrive.git
 cd rdrive
 sudo install -d -o 10001 -g 10001 ./rdrive-data
 docker compose up -d
@@ -77,7 +77,7 @@ When upgrading from the `rdrive-data` named volume, stop both services and copy 
 
 ## Desktop Downloads
 
-Each `v*` tag publishes a Docker image and a GitHub Release. The [Releases](https://github.com/ThinkerWen/rdrive/releases) page provides these self-contained packages:
+Each `v*` tag publishes a Docker image and a GitHub Release. The [Releases](https://github.com/rdrive-app/rdrive/releases) page provides these self-contained packages:
 
 | Platform | Release asset |
 | --- | --- |
@@ -104,7 +104,7 @@ Image hosting compresses new uploads to WebP by default (longest edge up to 2560
 
 ## Mobile App
 
-[RDrive App](https://github.com/ThinkerWen/rdrive-app) is the companion Flutter client, currently Android-first. It connects to the same RDrive server and provides:
+[RDrive App](https://github.com/rdrive-app/rdrive-app) is the companion Flutter client, currently Android-first. It connects to the same RDrive server and provides:
 
 - Historical media scanning with per-directory sync selection
 - Automatic backup on Wi-Fi, incremental scans, and background-keepalive guidance

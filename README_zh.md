@@ -13,16 +13,16 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ThinkerWen/rdrive/actions/workflows/ci.yml"><img src="https://github.com/ThinkerWen/rdrive/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/ThinkerWen/rdrive/releases"><img src="https://img.shields.io/github/v/release/ThinkerWen/rdrive?display_name=tag&sort=semver" alt="Release"></a>
-  <a href="https://hub.docker.com/r/thinkerwen/rdrive"><img src="https://img.shields.io/docker/pulls/thinkerwen/rdrive" alt="Docker Pulls"></a>
-  <a href="https://github.com/ThinkerWen/rdrive-app"><img src="https://img.shields.io/badge/App-Android-3DDC84?logo=android&logoColor=white" alt="RDrive App"></a>
+  <a href="https://github.com/rdrive-app/rdrive/actions/workflows/ci.yml"><img src="https://github.com/rdrive-app/rdrive/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/rdrive-app/rdrive/releases"><img src="https://img.shields.io/github/v/release/rdrive-app/rdrive?display_name=tag&sort=semver" alt="Release"></a>
+  <a href="https://hub.docker.com/r/geekfans/rdrive"><img src="https://img.shields.io/docker/pulls/geekfans/rdrive" alt="Docker Pulls"></a>
+  <a href="https://github.com/rdrive-app/rdrive-app"><img src="https://img.shields.io/badge/App-Android-3DDC84?logo=android&logoColor=white" alt="RDrive App"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="License"></a>
 </p>
 
 RDrive 使用 Rust、Axum、SQLite 与 React 构建。服务端负责文件、媒体、分享、存储与增量同步，移动端专注于相册自动备份和媒体管理。
 
-> 移动端项目：[ThinkerWen/rdrive-app](https://github.com/ThinkerWen/rdrive-app)
+> 移动端项目：[rdrive-app/rdrive-app](https://github.com/rdrive-app/rdrive-app)
 
 ## 核心能力
 
@@ -40,10 +40,10 @@ RDrive 使用 Rust、Axum、SQLite 与 React 构建。服务端负责文件、�
 
 ## 使用 Docker Compose
 
-镜像发布在 [Docker Hub](https://hub.docker.com/r/thinkerwen/rdrive)，Compose 会直接拉取镜像，无需本地安装 Rust 或 Node.js。
+镜像发布在 [Docker Hub](https://hub.docker.com/r/geekfans/rdrive)，Compose 会直接拉取镜像，无需本地安装 Rust 或 Node.js。
 
 ```bash
-git clone https://github.com/ThinkerWen/rdrive.git
+git clone https://github.com/rdrive-app/rdrive.git
 cd rdrive
 sudo install -d -o 10001 -g 10001 ./rdrive-data
 docker compose up -d
@@ -77,7 +77,7 @@ docker compose down
 
 ## 下载桌面平台版本
 
-每次推送 `v*` 标签后，发布流水线会同时生成 Docker 镜像和 GitHub Release。可在 [Releases](https://github.com/ThinkerWen/rdrive/releases) 下载以下完整运行包：
+每次推送 `v*` 标签后，发布流水线会同时生成 Docker 镜像和 GitHub Release。可在 [Releases](https://github.com/rdrive-app/rdrive/releases) 下载以下完整运行包：
 
 | 平台 | 发布文件 |
 | --- | --- |
@@ -104,7 +104,7 @@ RDrive 会优先读取当前目录的 `.env` 或进程环境变量。原生运�
 
 ## 移动端
 
-[RDrive App](https://github.com/ThinkerWen/rdrive-app) 是配套的 Flutter 客户端，当前以 Android 为主。它连接同一个 RDrive 服务，主要提供：
+[RDrive App](https://github.com/rdrive-app/rdrive-app) 是配套的 Flutter 客户端，当前以 Android 为主。它连接同一个 RDrive 服务，主要提供：
 
 - 历史媒体扫描与按目录选择同步范围
 - Wi-Fi 环境下自动备份、增量扫描与后台保活指引

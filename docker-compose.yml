@@ -20,7 +20,7 @@ x-rdrive-environment: &rdrive-environment
   RDRIVE_PUBLIC_BASE_URL: ${RDRIVE_PUBLIC_BASE_URL:-}
   RDRIVE_MAINTENANCE_INTERVAL_SECONDS: ${RDRIVE_MAINTENANCE_INTERVAL_SECONDS:-3600}
 
-x-rdrive-image: &rdrive-image docker.io/thinkerwen/rdrive:${RDRIVE_VERSION:-0.4.0}
+x-rdrive-image: &rdrive-image docker.io/geekfans/rdrive:${RDRIVE_VERSION:-0.4.0}
 x-rdrive-volumes: &rdrive-volumes
   - "${RDRIVE_HOST_DATA_DIR:-./rdrive-data}:/data"
 
