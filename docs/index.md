@@ -59,7 +59,3 @@ features:
 | --- | --- |
 | [rdrive-app/rdrive](https://github.com/rdrive-app/rdrive) | Rust 服务端、Web 管理界面、维护工具与 OpenAPI |
 | [rdrive-app/rdrive-app](https://github.com/rdrive-app/rdrive-app) | Flutter Android 客户端与 APK 发布 |
-
-::: tip 文档分支
-本站点由 `doc` 分支构建，并自动发布到 `pages` 分支与 `https://rdrive.geekfans.org`。
-:::
