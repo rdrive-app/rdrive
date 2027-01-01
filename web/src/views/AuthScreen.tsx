@@ -122,7 +122,6 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                 value={username}
                 onChange={(event) => setUsername(event.target.value)}
                 autoComplete="username"
-                placeholder={t('auth.forExampleWang')}
                 minLength={3}
                 required
                 autoFocus

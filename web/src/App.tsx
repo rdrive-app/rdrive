@@ -258,7 +258,17 @@ function WorkbenchApp() {
           )}
         >
           <div className="flex h-[60px] shrink-0 items-center justify-between px-5">
-            <div className="flex items-center gap-2.5">
+            <a
+              href="/"
+              aria-label={t('app.backToHome')}
+              className="flex items-center gap-2.5 rounded-lg transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+              onClick={(event) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                event.preventDefault()
+                navigate('/')
+                setSidebarOpen(false)
+              }}
+            >
               <span className="grid size-8 place-items-center rounded-[10px] bg-primary text-primary-foreground shadow-sm">
                 <Cloud weight="fill" size={19} />
               </span>
@@ -266,7 +276,7 @@ function WorkbenchApp() {
               <Badge variant="secondary" className="h-4 px-1.5 text-[10px] text-muted-foreground">
                 v0.4
               </Badge>
-            </div>
+            </a>
             <IconAction label={t('app.closeNavigation')} className="lg:hidden" onClick={() => setSidebarOpen(false)}>
               <X />
             </IconAction>

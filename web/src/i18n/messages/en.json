@@ -1,4 +1,5 @@
 {
+  "app.backToHome": "Back to home",
   "app.closeNavigation": "Close navigation",
   "app.closeNavigationOverlay": "Close navigation overlay",
   "app.devicesSync": "Devices & Sync",
@@ -37,7 +38,6 @@
   "auth.createTheInitialOwnerOnFirstDeploymentYourDataStaysYours": "Create the initial owner on first deployment. Your data stays yours.",
   "auth.enterYourPassword": "Enter your password",
   "auth.enterYourPasswordAgain": "Enter your password again",
-  "auth.forExampleWang": "For example, wang",
   "auth.password": "Password",
   "auth.passwordsAreStoredUsingArgon2idHashing": "Passwords are stored using Argon2id hashing.",
   "auth.personalCloudWorkspace": "Personal cloud workspace",

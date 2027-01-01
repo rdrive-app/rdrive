@@ -1,4 +1,5 @@
 {
+  "app.backToHome": "返回首页",
   "app.closeNavigation": "关闭导航",
   "app.closeNavigationOverlay": "关闭导航遮罩",
   "app.devicesSync": "设备与同步",
@@ -37,7 +38,6 @@
   "auth.createTheInitialOwnerOnFirstDeploymentYourDataStaysYours": "首次部署时创建唯一的初始所有者，数据只属于你。",
   "auth.enterYourPassword": "输入密码",
   "auth.enterYourPasswordAgain": "再次输入密码",
-  "auth.forExampleWang": "例如 wang",
   "auth.password": "密码",
   "auth.passwordsAreStoredUsingArgon2idHashing": "密码使用 Argon2id 哈希保存。",
   "auth.personalCloudWorkspace": "个人云工作台",
