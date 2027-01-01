@@ -67,12 +67,13 @@ RDrive 的配置分三层：
 
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |
-| `RDRIVE_VERSION` | `0.4.0` | 使用的 Docker 镜像标签（`docker.io/geekfans/rdrive`） |
+| `RDRIVE_VERSION` | `latest` | 使用的 Docker 镜像标签（`docker.io/geekfans/rdrive`） |
 | `RDRIVE_PORT` | `2778` | 映射到宿主机的端口 |
 | `RDRIVE_HOST_DATA_DIR` | `./rdrive-data` | 宿主机数据目录，挂载到容器 `/data` |
-| `RDRIVE_BACKUP_DIR` | `/data/backups` | 容器内备份目录，实际位于 `<宿主机数据目录>/backups` |
+| `RDRIVE_HOST_BACKUP_DIR` | `<RDRIVE_HOST_DATA_DIR>/backups` | 宿主机备份目录，挂载到容器 `/data/backups` |
+| `RDRIVE_BACKUP_DIR` | `/data/backups` | 容器内备份目录，对应宿主机 `RDRIVE_HOST_BACKUP_DIR` |
 
-> Compose 中的 `RDRIVE_DATA_DIR`、`RDRIVE_WEB_DIR` 等是**容器内路径**；`RDRIVE_HOST_DATA_DIR` 与 `RDRIVE_PORT` 是宿主机视角的配置。
+> Compose 中的 `RDRIVE_DATA_DIR`、`RDRIVE_WEB_DIR`、`RDRIVE_BACKUP_DIR` 等是**容器内路径**；`RDRIVE_HOST_DATA_DIR`、`RDRIVE_HOST_BACKUP_DIR` 与 `RDRIVE_PORT` 是宿主机视角的配置。
 
 ## Web 设置页（持久化到 SQLite）
 

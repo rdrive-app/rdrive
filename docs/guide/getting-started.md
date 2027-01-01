@@ -25,7 +25,7 @@ RDrive App 只负责移动端体验；服务端初始化、存储后端、图床
 git clone https://github.com/rdrive-app/rdrive.git
 cd rdrive
 cp .env.example .env
-sudo install -d -o 10001 -g 10001 ./rdrive-data
+sudo install -d -o 10001 -g 10001 ./rdrive-data ./rdrive-data/backups
 docker compose up -d
 ```
 

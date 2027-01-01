@@ -17,7 +17,7 @@ RDrive 推荐使用 Docker Compose 部署。默认使用 SQLite 与宿主机目�
 git clone https://github.com/rdrive-app/rdrive.git
 cd rdrive
 cp .env.example .env
-sudo install -d -o 10001 -g 10001 ./rdrive-data
+sudo install -d -o 10001 -g 10001 ./rdrive-data ./rdrive-data/backups
 docker compose up -d
 ```
 
@@ -30,7 +30,7 @@ docker compose up -d
 | `rdrive` | Web 界面、HTTP API、媒体预览、实时事件（SSE） |
 | `rdrive-worker` | 周期清理、备份等后台维护任务 |
 
-两个服务共用同一个数据目录：宿主机 `./rdrive-data` 挂载到容器 `/data`。可通过 `.env` 中的 `RDRIVE_HOST_DATA_DIR` 改为其他路径（例如 `/srv/rdrive/data`），通过 `RDRIVE_VERSION` 固定镜像版本。
+两个服务共用同一个数据目录：宿主机 `./rdrive-data` 挂载到容器 `/data`，备份目录挂载到容器 `/data/backups`。可通过 `.env` 中的 `RDRIVE_HOST_DATA_DIR` 改为其他路径（例如 `/srv/rdrive/data`）；备份目录默认位于 `<RDRIVE_HOST_DATA_DIR>/backups`，设置 `RDRIVE_HOST_BACKUP_DIR` 可改为其他宿主机目录。通过 `RDRIVE_VERSION` 固定镜像版本，默认使用 `latest`。
 
 常用维护命令：
 
@@ -77,10 +77,10 @@ Nginx 的关键配置通常包括 `client_max_body_size`、`proxy_request_buffer
 
 | 路径 | 说明 |
 | --- | --- |
-| `RDRIVE_DATA_DIR` / 容器 `/data` | 数据根目录 |
+| `RDRIVE_DATA_DIR` / 容器 `/data` | 数据根目录（宿主机 `RDRIVE_HOST_DATA_DIR`） |
 | `rdrive.db` | SQLite 数据库 |
 | `objects/` | 本地存储的对象文件 |
-| `backups/` | 默认本地备份目录 |
+| `backups/` | 本地备份目录（宿主机默认 `<RDRIVE_HOST_DATA_DIR>/backups`，可设 `RDRIVE_HOST_BACKUP_DIR`） |
 
 升级或迁移时复制整个数据目录即可，但请先停止服务并确认数据库、对象、备份保持一致。若之前使用过命名的 Docker volume，可先停止两个服务，再将整个 volume 内容复制到空的宿主机目录，确认无误后再启动。
 
