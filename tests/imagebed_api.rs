@@ -1,3 +1,4 @@
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -23,7 +24,12 @@ async fn app() -> axum::Router {
 }
 
 async fn app_with_media(media: Arc<dyn MediaProcessor>) -> axum::Router {
+    app_with_media_and_db(media).await.0
+}
+
+async fn app_with_media_and_db(media: Arc<dyn MediaProcessor>) -> (axum::Router, PathBuf) {
     let directory = tempfile::tempdir().unwrap().keep();
+    let database_path = directory.join("rdrive.db");
     let store = SqliteStore::connect(directory.join("rdrive.db"))
         .await
         .unwrap();
@@ -41,13 +47,14 @@ async fn app_with_media(media: Arc<dyn MediaProcessor>) -> axum::Router {
         media,
         AppConfig::default(),
     ));
-    build_router(
+    let app = build_router(
         service,
         HttpOptions {
             web_dir: directory.join("missing-web"),
             ..HttpOptions::default()
         },
-    )
+    );
+    (app, database_path)
 }
 
 async fn json(response: axum::response::Response) -> Value {
@@ -714,7 +721,7 @@ async fn imagebed_compression_switch_applies_only_to_new_uploads() {
         webp: webp.clone(),
         calls: AtomicUsize::new(0),
     });
-    let app = app_with_media(media.clone()).await;
+    let (app, database_path) = app_with_media_and_db(media.clone()).await;
 
     let response = app
         .clone()
@@ -765,7 +772,7 @@ async fn imagebed_compression_switch_applies_only_to_new_uploads() {
         .unwrap();
     assert_eq!(response.status(), StatusCode::CREATED);
     let compressed = json(response).await;
-    assert_eq!(compressed["extension"], "webp");
+    assert_eq!(compressed["extension"], "png");
     assert_eq!(compressed["content_type"], "image/webp");
     assert_eq!(compressed["name"], "photo.webp");
     assert_eq!(compressed["size_bytes"], webp.len() as i64);
@@ -774,10 +781,47 @@ async fn imagebed_compression_switch_applies_only_to_new_uploads() {
         compressed["url"]
             .as_str()
             .unwrap()
-            .ends_with(&format!("/i/{compressed_slug}.webp"))
+            .ends_with(&format!("/i/{compressed_slug}.png"))
     );
     assert_eq!(media.calls.load(Ordering::SeqCst), 1);
 
+    let response = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri(format!("/i/{compressed_slug}.png"))
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(response.headers()[header::CONTENT_TYPE], "image/webp");
+    assert_eq!(
+        &to_bytes(response.into_body(), 1024 * 1024).await.unwrap()[..],
+        &webp[..]
+    );
+    let response = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri(format!("/i/{compressed_slug}.webp"))
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::NOT_FOUND);
+
+    let pool = sqlx::SqlitePool::connect(&format!("sqlite://{}", database_path.display()))
+        .await
+        .unwrap();
+    sqlx::query("UPDATE image_publications SET extension = 'webp' WHERE slug = ?")
+        .bind(&compressed_slug)
+        .execute(&pool)
+        .await
+        .unwrap();
+    pool.close().await;
     let response = app
         .clone()
         .oneshot(
@@ -790,10 +834,6 @@ async fn imagebed_compression_switch_applies_only_to_new_uploads() {
         .unwrap();
     assert_eq!(response.status(), StatusCode::OK);
     assert_eq!(response.headers()[header::CONTENT_TYPE], "image/webp");
-    assert_eq!(
-        &to_bytes(response.into_body(), 1024 * 1024).await.unwrap()[..],
-        &webp[..]
-    );
     let response = app
         .clone()
         .oneshot(
@@ -908,6 +948,6 @@ async fn imagebed_compression_switch_applies_only_to_new_uploads() {
         .await
         .unwrap();
     assert_eq!(response.status(), StatusCode::CREATED);
-    assert_eq!(json(response).await["extension"], "webp");
+    assert_eq!(json(response).await["extension"], "png");
     assert_eq!(media.calls.load(Ordering::SeqCst), 2);
 }

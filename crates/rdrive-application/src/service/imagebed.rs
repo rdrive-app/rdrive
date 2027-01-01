@@ -206,7 +206,7 @@ impl DriveService {
         }
         let mut upload_name = input.name.clone();
         let mut upload_mime_type = input.mime_type.clone();
-        let mut upload_extension = extension.clone();
+        let link_extension = extension.clone();
         let mut upload_size_bytes = input.size_bytes;
         let mut upload_source_path = input.source_path.clone();
         let compression_enabled = self.store.imagebed_compression_enabled().await?;
@@ -236,7 +236,6 @@ impl DriveService {
             }
             upload_name = compressed_name(&input.name, &compressed.extension);
             upload_mime_type = compressed.mime_type;
-            upload_extension = compressed.extension;
             upload_size_bytes = i64::try_from(size_bytes)
                 .map_err(|_| AppError::Internal("压缩图片大小无效".to_string()))?;
             upload_source_path = compressed.path;
@@ -316,7 +315,7 @@ impl DriveService {
                 node_id: completed.node.id.clone(),
                 node_version_id: version_id.clone(),
                 slug: slug.clone(),
-                extension: upload_extension.clone(),
+                extension: link_extension.clone(),
                 representation: representation.to_string(),
                 mime_type: completed.node.mime_type.clone(),
                 size_bytes: completed.node.size_bytes,
@@ -333,7 +332,7 @@ impl DriveService {
                     width: None,
                     height: None,
                     slug,
-                    extension: upload_extension.clone(),
+                    extension: link_extension.clone(),
                     expires_at: input.expires_at,
                     deduplicated: completed.blob_reused,
                 };

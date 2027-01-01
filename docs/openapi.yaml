@@ -3779,7 +3779,9 @@ components:
         content_type: { type: string }
         size_bytes: { type: integer, minimum: 0 }
         slug: { type: string }
-        extension: { type: string }
+        extension:
+          type: string
+          description: 短链后缀。开启图床压缩后仍保留上传时的图片格式后缀；响应 Content-Type 以实际存储内容为准。
         url: { type: string, format: uri }
         markdown: { type: string }
         created_at: { type: string, format: date-time }
@@ -3820,7 +3822,10 @@ components:
         width: { type: [integer, "null"] }
         height: { type: [integer, "null"] }
         slug: { type: string, example: FSVo48a2Qx }
-        extension: { type: string, enum: [png, jpg, gif, webp, avif] }
+        extension:
+          type: string
+          enum: [png, jpg, jpeg, gif, webp, avif]
+          description: 短链后缀。开启图床压缩后仍保留上传时的图片格式后缀；响应 Content-Type 以实际存储内容为准。
         url: { type: string, format: uri }
         markdown: { type: string }
         expires_at: { type: [string, "null"], format: date-time }
