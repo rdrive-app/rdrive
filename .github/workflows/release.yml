@@ -181,7 +181,7 @@ jobs:
       - name: Download release assets
         uses: actions/download-artifact@v4
         with:
-          pattern: rdrive-*
+          pattern: 'rdrive-{linux-amd64,mac-arm64,windows-x64}'
           path: release-assets
           merge-multiple: true
 
