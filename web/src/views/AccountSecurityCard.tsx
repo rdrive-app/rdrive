@@ -101,9 +101,9 @@ export function AccountSecurityCard({
     loginPassword.next === loginPassword.confirm
   const vaultReady = vault?.configured
     ? vaultPassword.current.length > 0 &&
-      vaultPassword.next.length >= 8 &&
+      vaultPassword.next.length >= 6 &&
       vaultPassword.next === vaultPassword.confirm
-    : vaultPassword.next.length >= 8 && vaultPassword.next === vaultPassword.confirm
+    : vaultPassword.next.length >= 6 && vaultPassword.next === vaultPassword.confirm
 
   async function changeLoginPassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -237,8 +237,8 @@ export function AccountSecurityCard({
                   id="security-new-password"
                   type="password"
                   autoComplete="new-password"
-                  minLength={8}
-                  placeholder={t('auth.atLeast8Characters')}
+                  minLength={6}
+                  placeholder={t('vault.atLeast6Characters')}
                   value={loginPassword.next}
                   onChange={(event) =>
                     setLoginPassword((draft) => ({ ...draft, next: event.target.value }))
@@ -253,7 +253,7 @@ export function AccountSecurityCard({
                   id="security-confirm-password"
                   type="password"
                   autoComplete="new-password"
-                  minLength={8}
+                  minLength={6}
                   placeholder={t('auth.enterYourPasswordAgain')}
                   value={loginPassword.confirm}
                   onChange={(event) =>

@@ -1869,7 +1869,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/ChangePasswordInput" }
+            schema: { $ref: "#/components/schemas/VaultChangePasswordInput" }
       responses:
         "204": { description: 私密空间密码已修改，需使用新密码重新解锁 }
         "400": { description: 新密码不符合要求或与当前密码相同 }
@@ -3387,7 +3387,14 @@ components:
       type: object
       required: [password]
       properties:
-        password: { type: string, format: password, minLength: 8, maxLength: 256 }
+        password: { type: string, format: password, minLength: 6, maxLength: 256 }
+    VaultChangePasswordInput:
+      type: object
+      required: [current_password, new_password]
+      additionalProperties: false
+      properties:
+        current_password: { type: string, format: password }
+        new_password: { type: string, format: password, minLength: 6, maxLength: 256 }
     VaultGrantResponse:
       type: object
       required: [token, expires_at]

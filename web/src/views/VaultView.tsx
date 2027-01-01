@@ -152,8 +152,8 @@ export function VaultView({ ownerId, notify }: VaultViewProps) {
       notify(t('vault.thePasswordsDoNotMatch'), 'error')
       return
     }
-    if (password.length < 8) {
-      notify(t('vault.theVaultPasswordMustBeAtLeast8Characters'), 'error')
+    if (password.length < 6) {
+      notify(t('vault.theVaultPasswordMustBeAtLeast6Characters'), 'error')
       return
     }
     setSubmitting(true)
@@ -336,7 +336,7 @@ export function VaultView({ ownerId, notify }: VaultViewProps) {
                   autoComplete={configured ? 'current-password' : 'new-password'}
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
-                  placeholder={t('vault.atLeast8Characters')}
+                  placeholder={t('vault.atLeast6Characters')}
                 />
               </Field>
               {!configured && (

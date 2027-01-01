@@ -401,6 +401,15 @@ fn validate_password(value: &str) -> Result<(), AppError> {
     Ok(())
 }
 
+fn validate_vault_password(value: &str) -> Result<(), AppError> {
+    if value.chars().count() < 6 || value.len() > 256 {
+        return Err(AppError::BadRequest(
+            "私密空间密码长度需为 6-256 个字符".to_string(),
+        ));
+    }
+    Ok(())
+}
+
 fn clean_collection_name(value: &str) -> Result<String, AppError> {
     let value = value.trim();
     if value.is_empty() || value.chars().count() > 100 {

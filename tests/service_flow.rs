@@ -1045,7 +1045,11 @@ async fn vault_is_isolated_and_music_is_classified() {
     assert!(!status.configured);
     assert!(!status.unlocked);
 
-    let grant = service.setup_vault(owner, "vault-secret").await.unwrap();
+    assert!(matches!(
+        service.setup_vault(owner, "12345").await,
+        Err(AppError::BadRequest(_))
+    ));
+    let grant = service.setup_vault(owner, "vault1").await.unwrap();
     service
         .authenticate_vault(owner, &grant.token)
         .await

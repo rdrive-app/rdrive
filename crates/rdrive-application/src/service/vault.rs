@@ -40,7 +40,7 @@ impl DriveService {
         if self.store.vault_password_hash(owner_id).await?.is_some() {
             return Err(AppError::Conflict("私密空间已经初始化".to_string()));
         }
-        validate_password(password)?;
+        validate_vault_password(password)?;
         let now = self.clock.now();
         let password_hash = self.hasher.hash(password).await?;
         self.store
@@ -137,7 +137,7 @@ impl DriveService {
             .await?;
             return Err(AppError::Forbidden("私密空间密码错误".to_string()));
         }
-        validate_password(new_password)?;
+        validate_vault_password(new_password)?;
         if self.hasher.verify(new_password, &hash).await? {
             return Err(AppError::BadRequest("新密码不能与当前密码相同".to_string()));
         }
