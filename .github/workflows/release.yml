@@ -64,7 +64,7 @@ jobs:
             target: x86_64-unknown-linux-gnu
             archive: tar.gz
           - platform: mac-arm64
-            runner: macos-14
+            runner: macos-latest
             target: aarch64-apple-darwin
             archive: tar.gz
           - platform: windows-x64
@@ -173,6 +173,11 @@ jobs:
     needs: [binaries, docker]
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout release notes
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/release-notes
+
       - name: Download release assets
         uses: actions/download-artifact@v4
         with:
@@ -185,11 +190,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="${GITHUB_REF_NAME}"
+          notes=".github/release-notes/$tag.md"
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" release-assets/* --clobber
+            if [[ -s "$notes" ]]; then
+              gh release edit "$tag" --title "RDrive $tag" --notes-file "$notes"
+            fi
           else
-            gh release create "$tag" release-assets/* \
-              --verify-tag \
-              --title "RDrive $tag" \
-              --generate-notes
+            args=(--generate-notes)
+            if [[ -s "$notes" ]]; then
+              args=(--notes-file "$notes")
+            fi
+            gh release create "$tag" release-assets/* --verify-tag --title "RDrive $tag" "${args[@]}"
           fi
