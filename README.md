@@ -45,7 +45,7 @@ Images are published on [Docker Hub](https://hub.docker.com/r/geekfans/rdrive). 
 ```bash
 git clone https://github.com/rdrive-app/rdrive.git
 cd rdrive
-sudo install -d -o 10001 -g 10001 ./rdrive-data
+sudo install -d -o 10001 -g 10001 ./rdrive-data ./rdrive-data/backups
 docker compose up -d
 ```
 
@@ -56,7 +56,7 @@ Compose starts two services by default:
 - `rdrive`: web UI, API, media previews, and real-time events
 - `rdrive-worker`: periodic cleanup and maintenance
 
-Both services mount the host directory `./rdrive-data` beside the Compose file at `/data`. Set `RDRIVE_HOST_DATA_DIR` in `.env` to use another host path, such as `/srv/rdrive/data`. The default container backup path `/data/backups` maps to `./rdrive-data/backups` on the host.
+Both services mount the host directory `./rdrive-data` at `/data` and mount the backup directory at `/data/backups`. Set `RDRIVE_HOST_DATA_DIR` in `.env` to use another host path, such as `/srv/rdrive/data`. The backup directory defaults to `<RDRIVE_HOST_DATA_DIR>/backups`; set `RDRIVE_HOST_BACKUP_DIR` to store backups at a different host path while keeping `/data/backups` inside the container.
 
 ```bash
 cp .env.example .env
@@ -120,8 +120,10 @@ Core settings can be changed in the web UI and persisted in SQLite. Environment 
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `RDRIVE_VERSION` | `0.4.0` | Docker image version used by Compose |
+| `RDRIVE_VERSION` | `latest` | Docker image version used by Compose |
 | `RDRIVE_PORT` | `2778` | Host port published by Compose |
+| `RDRIVE_HOST_DATA_DIR` | `./rdrive-data` | Host data directory used by Compose |
+| `RDRIVE_HOST_BACKUP_DIR` | `<RDRIVE_HOST_DATA_DIR>/backups` | Host backup directory used by Compose |
 | `RDRIVE_BIND` | `127.0.0.1:2778` | Listen address; fixed to `0.0.0.0:2778` in the container |
 | `RDRIVE_DATA_DIR` | `data` | Root directory for the database, objects, and derived resources |
 | `RDRIVE_WEB_DIR` | `web/dist` | Frontend static assets |

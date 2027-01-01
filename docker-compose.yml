@@ -20,14 +20,16 @@ x-rdrive-environment: &rdrive-environment
   RDRIVE_PUBLIC_BASE_URL: ${RDRIVE_PUBLIC_BASE_URL:-}
   RDRIVE_MAINTENANCE_INTERVAL_SECONDS: ${RDRIVE_MAINTENANCE_INTERVAL_SECONDS:-3600}
 
-x-rdrive-image: &rdrive-image docker.io/geekfans/rdrive:${RDRIVE_VERSION:-0.4.0}
+x-rdrive-image: &rdrive-image docker.io/geekfans/rdrive:${RDRIVE_VERSION:-latest}
 x-rdrive-volumes: &rdrive-volumes
   - "${RDRIVE_HOST_DATA_DIR:-./rdrive-data}:/data"
+  - "${RDRIVE_HOST_BACKUP_DIR:-${RDRIVE_HOST_DATA_DIR:-./rdrive-data}/backups}:/data/backups"
 
 services:
   rdrive:
     image: *rdrive-image
     restart: unless-stopped
+    container_name: rdrive
     ports:
       - "${RDRIVE_PORT:-2778}:2778"
     environment:
@@ -38,6 +40,7 @@ services:
 
   rdrive-worker:
     image: *rdrive-image
+    container_name: rdrive-worker
     command: ["rdrive-worker"]
     healthcheck:
       disable: true

@@ -45,7 +45,7 @@ RDrive 使用 Rust、Axum、SQLite 与 React 构建。服务端负责文件、�
 ```bash
 git clone https://github.com/rdrive-app/rdrive.git
 cd rdrive
-sudo install -d -o 10001 -g 10001 ./rdrive-data
+sudo install -d -o 10001 -g 10001 ./rdrive-data ./rdrive-data/backups
 docker compose up -d
 ```
 
@@ -56,7 +56,7 @@ Compose 默认启动两个服务：
 - `rdrive`：Web、API、媒体预览与实时事件服务
 - `rdrive-worker`：周期清理与维护任务
 
-两个服务都将 Compose 文件旁的宿主机目录 `./rdrive-data` 挂载到容器的 `/data`。可在 `.env` 中设置 `RDRIVE_HOST_DATA_DIR=/srv/rdrive/data` 来指定其他宿主机目录。容器内默认备份路径 `/data/backups` 对应宿主机的 `./rdrive-data/backups`。
+两个服务都将 Compose 文件旁的宿主机目录 `./rdrive-data` 挂载到容器的 `/data`，并将备份目录挂载到 `/data/backups`。可在 `.env` 中设置 `RDRIVE_HOST_DATA_DIR=/srv/rdrive/data` 指定其他数据目录；备份目录默认位于 `<RDRIVE_HOST_DATA_DIR>/backups`，设置 `RDRIVE_HOST_BACKUP_DIR` 可将备份保存到其他宿主机目录（容器内路径仍为 `/data/backups`）。
 
 ```bash
 cp .env.example .env
@@ -120,8 +120,10 @@ App 与服务端共用账号、配额、去重规则、媒体元数据和分享�
 
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |
-| `RDRIVE_VERSION` | `0.4.0` | Compose 使用的 Docker 镜像版本 |
+| `RDRIVE_VERSION` | `latest` | Compose 使用的 Docker 镜像版本 |
 | `RDRIVE_PORT` | `2778` | Compose 映射到宿主机的端口 |
+| `RDRIVE_HOST_DATA_DIR` | `./rdrive-data` | Compose 数据宿主机目录 |
+| `RDRIVE_HOST_BACKUP_DIR` | `<RDRIVE_HOST_DATA_DIR>/backups` | Compose 备份宿主机目录 |
 | `RDRIVE_BIND` | `127.0.0.1:2778` | 服务监听地址；容器内固定为 `0.0.0.0:2778` |
 | `RDRIVE_DATA_DIR` | `data` | 数据库、对象和派生资源的数据根目录 |
 | `RDRIVE_WEB_DIR` | `web/dist` | 前端静态资源目录 |
