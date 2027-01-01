@@ -164,13 +164,19 @@ impl DriveService {
         }
         let parts = self.store.list_upload_parts(session_id).await?;
         let numbers = validate_upload_parts(&upload, &parts)?;
-        let stored = self.blobs.checksum_upload(session_id, &numbers).await?;
-        if stored.size_bytes != upload.size_bytes {
-            return Err(AppError::BadRequest("分片总大小与声明不一致".to_string()));
-        }
-        self.store
-            .set_upload_checksum(owner_id, session_id, &stored.checksum_sha256, now)
-            .await?;
+        let checksum = match upload.checksum_sha256.as_deref() {
+            Some(checksum) => checksum.to_string(),
+            None => {
+                let stored = self.blobs.checksum_upload(session_id, &numbers).await?;
+                if stored.size_bytes != upload.size_bytes {
+                    return Err(AppError::BadRequest("分片总大小与声明不一致".to_string()));
+                }
+                self.store
+                    .set_upload_checksum(owner_id, session_id, &stored.checksum_sha256, now)
+                    .await?;
+                stored.checksum_sha256
+            }
+        };
         self.store
             .check_upload_conflicts(
                 owner_id,
@@ -178,7 +184,7 @@ impl DriveService {
                 upload.parent_id.as_deref(),
                 &upload.name,
                 upload.size_bytes,
-                &stored.checksum_sha256,
+                &checksum,
             )
             .await
     }

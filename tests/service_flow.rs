@@ -43,6 +43,61 @@ async fn test_service(quota_bytes: i64) -> (DriveService, tempfile::TempDir) {
 }
 
 #[tokio::test]
+async fn repeated_upload_check_reuses_confirmed_parts_checksum() {
+    let (service, directory) = test_service(32 * 1024 * 1024).await;
+    let auth = service
+        .initialize_owner(InitializeOwner {
+            username: "check-owner".to_string(),
+            password: "correct-horse".to_string(),
+        })
+        .await
+        .unwrap();
+    let owner = &auth.user.id;
+    let content = vec![0_u8; 8 * 1024 * 1024];
+    let expected = hex::encode(Sha256::digest(&content));
+    let session = service
+        .initialize_upload(
+            owner,
+            NodeSpace::Default,
+            NewUpload {
+                parent_id: None,
+                name: "large.bin".to_string(),
+                size_bytes: content.len() as i64,
+                mime_type: "application/octet-stream".to_string(),
+                chunk_size: Some(content.len() as i64),
+            },
+        )
+        .await
+        .unwrap();
+    service
+        .stage_part(
+            owner,
+            NodeSpace::Default,
+            &session.id,
+            1,
+            Box::pin(stream::iter(vec![Ok::<Bytes, std::io::Error>(
+                Bytes::from(content),
+            )])),
+        )
+        .await
+        .unwrap();
+
+    let first = service
+        .check_upload(owner, NodeSpace::Default, &session.id)
+        .await
+        .unwrap();
+    assert_eq!(first.checksum_sha256, expected);
+
+    std::fs::remove_dir_all(directory.path().join("objects/staging").join(&session.id)).unwrap();
+    let repeated = service
+        .check_upload(owner, NodeSpace::Default, &session.id)
+        .await
+        .unwrap();
+    assert_eq!(repeated.checksum_sha256, first.checksum_sha256);
+    assert_eq!(repeated.size_bytes, first.size_bytes);
+}
+
+#[tokio::test]
 async fn folder_multi_collection_and_collect_shares_enforce_live_scope() {
     let (service, _directory) = test_service(100_000).await;
     let auth = service
