@@ -89,13 +89,15 @@ async fn site_settings_apply_to_new_uploads_and_reset_to_deployment_values() {
     let app = app().await;
     let path = "/api/v1/admin/settings/site";
     let public = "/api/v1/site";
-    let title = json(request(&app, Method::GET, public, None, None).await).await;
-    assert_eq!(title, json!({"title":"RDrive"}));
+    let site = json(request(&app, Method::GET, public, None, None).await).await;
+    assert_eq!(site, json!({"title":"RDrive","initialized":false}));
     for method in [Method::GET, Method::PUT] {
         let response = request(&app, method, path, None, Some(json!({}))).await;
         assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
     }
     let session = initialize(&app).await;
+    let site = json(request(&app, Method::GET, public, None, None).await).await;
+    assert_eq!(site, json!({"title":"RDrive","initialized":true}));
     let token = Some(session.as_str());
     let initial = json(request(&app, Method::GET, path, token, None).await).await;
     let input = json!({
@@ -110,7 +112,7 @@ async fn site_settings_apply_to_new_uploads_and_reset_to_deployment_values() {
     assert_eq!(saved["overrides"]["max_media_bytes"], 200000);
     assert_eq!(
         json(request(&app, Method::GET, public, None, None).await).await,
-        json!({"title":"私人云盘 & 相册"})
+        json!({"title":"私人云盘 & 相册","initialized":true})
     );
     for invalid in [
         json!({"title":"  "}),
@@ -199,7 +201,7 @@ async fn site_settings_apply_to_new_uploads_and_reset_to_deployment_values() {
     assert_eq!(unlimited.status(), StatusCode::OK);
     assert_eq!(
         json(request(&app, Method::GET, public, None, None).await).await,
-        title
+        json!({"title":"RDrive","initialized":true})
     );
 }
 

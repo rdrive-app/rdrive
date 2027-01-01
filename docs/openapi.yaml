@@ -2559,7 +2559,7 @@ paths:
 
   /site:
     get:
-      summary: 获取浏览器标签标题
+      summary: 获取公开站点信息与初始化状态
       security: []
       responses:
         "200":
@@ -2568,9 +2568,12 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [title]
+                required: [title, initialized]
                 properties:
                   title: { type: string }
+                  initialized:
+                    type: boolean
+                    description: 服务端是否已经创建首个管理员账号
 
   /admin/settings/site:
     get:

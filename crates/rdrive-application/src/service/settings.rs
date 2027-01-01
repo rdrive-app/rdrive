@@ -25,6 +25,10 @@ impl DriveService {
         Ok(self.site_overrides().await?.resolve(&self.config))
     }
 
+    pub async fn is_initialized(&self) -> Result<bool, AppError> {
+        self.store.has_users().await
+    }
+
     pub async fn update_site_settings(
         &self,
         mut input: crate::SiteSettingsUpdate,

@@ -24,7 +24,7 @@ impl DriveService {
         client_name: &str,
     ) -> Result<AuthResult, AppError> {
         let client_name = normalized_client_name(client_name);
-        if self.store.has_users().await? {
+        if self.is_initialized().await? {
             return Err(AppError::Conflict("系统已经初始化".to_string()));
         }
         let username = validate_username(&input.username)?;

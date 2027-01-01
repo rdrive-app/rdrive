@@ -1,6 +1,6 @@
 import { t } from '@/i18n'
 import { ArrowRight, Cloud, ShieldCheck, WarningCircle } from '@phosphor-icons/react'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { api } from '@/api'
 import { LanguageSwitch } from '@/components/LanguageSwitch'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -23,23 +23,41 @@ interface AuthScreenProps {
 
 export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
   const [mode, setMode] = useState<'login' | 'setup'>('login')
+  const [initialized, setInitialized] = useState<boolean | null>(null)
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
+  useEffect(() => {
+    let cancelled = false
+    api.get<{ initialized?: boolean }>('/site')
+      .then((site) => {
+        if (!cancelled) setInitialized(site.initialized !== false)
+      })
+      .catch(() => {
+        if (!cancelled) setInitialized(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const setupAvailable = initialized === false
+  const isSetup = setupAvailable && mode === 'setup'
+
   async function submit(event: FormEvent) {
     event.preventDefault()
     setError('')
-    if (mode === 'setup' && password !== confirm) {
+    if (isSetup && password !== confirm) {
       setError(t('auth.thePasswordsDoNotMatch'))
       return
     }
     setBusy(true)
     try {
       const result = await api.post<{ user: User }>(
-        mode === 'setup' ? '/auth/initialize' : '/auth/login',
+        isSetup ? '/auth/initialize' : '/auth/login',
         { username, password },
       )
       onAuthenticated(result.user)
@@ -51,7 +69,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
   }
 
   function changeMode(next: string) {
-    setMode(next === 'setup' ? 'setup' : 'login')
+    setMode(next === 'setup' && setupAvailable ? 'setup' : 'login')
     setError('')
     setConfirm('')
   }
@@ -72,21 +90,23 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
       </div>
 
       <section className="w-full max-w-[400px] rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-7">
-        <Tabs value={mode} onValueChange={changeMode} className="mb-5">
-          <TabsList className="grid h-9 w-full grid-cols-2 rounded-full bg-secondary p-1">
-            <TabsTrigger value="login" className="rounded-full">
-              {[' ', t('auth.signIn'), ' ']}</TabsTrigger>
-            <TabsTrigger value="setup" className="rounded-full">
-              {[' ', t('auth.setUp'), ' ']}</TabsTrigger>
-          </TabsList>
-        </Tabs>
+        {setupAvailable && (
+          <Tabs value={mode} onValueChange={changeMode} className="mb-5">
+            <TabsList className="grid h-9 w-full grid-cols-2 rounded-full bg-secondary p-1">
+              <TabsTrigger value="login" className="rounded-full">
+                {[' ', t('auth.signIn'), ' ']}</TabsTrigger>
+              <TabsTrigger value="setup" className="rounded-full">
+                {[' ', t('auth.setUp'), ' ']}</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        )}
 
         <div className="mb-5 flex flex-col gap-1">
           <h1 className="text-xl font-semibold tracking-[-0.02em]">
-            {mode === 'setup' ? t('auth.createOwnerAccount') : t('auth.welcomeBack')}
+            {isSetup ? t('auth.createOwnerAccount') : t('auth.welcomeBack')}
           </h1>
           <p className="text-sm text-muted-foreground">
-            {mode === 'setup'
+            {isSetup
               ? t('auth.createTheInitialOwnerOnFirstDeploymentYourDataStaysYours')
               : t('auth.signInToManageYourFilesPhotosAndDocuments')}
           </p>
@@ -116,14 +136,14 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                 type="password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                autoComplete={mode === 'setup' ? 'new-password' : 'current-password'}
-                placeholder={mode === 'setup' ? t('auth.atLeast8Characters') : t('auth.enterYourPassword')}
+                autoComplete={isSetup ? 'new-password' : 'current-password'}
+                placeholder={isSetup ? t('auth.atLeast8Characters') : t('auth.enterYourPassword')}
                 minLength={8}
                 required
               />
-              {mode === 'setup' && <FieldDescription>{t('auth.passwordsAreStoredUsingArgon2idHashing')}</FieldDescription>}
+              {isSetup && <FieldDescription>{t('auth.passwordsAreStoredUsingArgon2idHashing')}</FieldDescription>}
             </Field>
-            {mode === 'setup' && (
+            {isSetup && (
               <Field>
                 <FieldLabel htmlFor="confirm">{t('auth.confirmPassword')}</FieldLabel>
                 <Input
@@ -155,7 +175,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                   {[' ', t('auth.pleaseWait'), ' ']}</>
               ) : (
                 <>
-                  {mode === 'setup' ? t('auth.createAndOpenWorkspace') : t('auth.signIn')}
+                  {isSetup ? t('auth.createAndOpenWorkspace') : t('auth.signIn')}
                   <ArrowRight data-icon="inline-end" />
                 </>
               )}

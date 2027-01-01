@@ -38,9 +38,10 @@ pub(crate) async fn upload_limits(
 }
 
 pub(crate) async fn public_site(State(state): State<HttpState>) -> ApiResult<Json<Value>> {
-    Ok(Json(
-        json!({ "title": state.service.site_settings().await?.title }),
-    ))
+    Ok(Json(json!({
+        "title": state.service.site_settings().await?.title,
+        "initialized": state.service.is_initialized().await?,
+    })))
 }
 
 pub(crate) fn site_settings_view(
