@@ -2157,7 +2157,7 @@ dependencies = [
 
 [[package]]
 name = "rdrive"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -2186,7 +2186,7 @@ dependencies = [
 
 [[package]]
 name = "rdrive-application"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "async-trait",
  "bytes",
@@ -2209,7 +2209,7 @@ dependencies = [
 
 [[package]]
 name = "rdrive-domain"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "chrono",
  "serde",
@@ -2219,7 +2219,7 @@ dependencies = [
 
 [[package]]
 name = "rdrive-http"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "async_zip",
  "axum",
@@ -2244,7 +2244,7 @@ dependencies = [
 
 [[package]]
 name = "rdrive-infra"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "argon2",
  "async-trait",
@@ -2272,7 +2272,7 @@ dependencies = [
 
 [[package]]
 name = "rdrive-jobs"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "rdrive-application",
  "rdrive-domain",
@@ -2282,7 +2282,7 @@ dependencies = [
 
 [[package]]
 name = "rdrive-migration"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "anyhow",
  "rusqlite",

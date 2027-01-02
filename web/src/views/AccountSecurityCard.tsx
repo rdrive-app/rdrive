@@ -237,8 +237,8 @@ export function AccountSecurityCard({
                   id="security-new-password"
                   type="password"
                   autoComplete="new-password"
-                  minLength={6}
-                  placeholder={t('vault.atLeast6Characters')}
+                  minLength={8}
+                  placeholder={t('auth.atLeast8Characters')}
                   value={loginPassword.next}
                   onChange={(event) =>
                     setLoginPassword((draft) => ({ ...draft, next: event.target.value }))
@@ -253,7 +253,7 @@ export function AccountSecurityCard({
                   id="security-confirm-password"
                   type="password"
                   autoComplete="new-password"
-                  minLength={6}
+                  minLength={8}
                   placeholder={t('auth.enterYourPasswordAgain')}
                   value={loginPassword.confirm}
                   onChange={(event) =>
@@ -311,8 +311,8 @@ export function AccountSecurityCard({
                   id="vault-new-password"
                   type="password"
                   autoComplete="new-password"
-                  minLength={8}
-                  placeholder={t('auth.atLeast8Characters')}
+                  minLength={6}
+                  placeholder={t('vault.atLeast6Characters')}
                   value={vaultPassword.next}
                   onChange={(event) =>
                     setVaultPassword((draft) => ({ ...draft, next: event.target.value }))
@@ -327,7 +327,7 @@ export function AccountSecurityCard({
                   id="vault-confirm-password"
                   type="password"
                   autoComplete="new-password"
-                  minLength={8}
+                  minLength={6}
                   placeholder={t('auth.enterYourPasswordAgain')}
                   value={vaultPassword.confirm}
                   onChange={(event) =>

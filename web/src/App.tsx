@@ -1,3 +1,4 @@
+import { version as webVersion } from '../package.json'
 import {
   CaretRight,
   ClockCounterClockwise,
@@ -274,7 +275,7 @@ function WorkbenchApp() {
               </span>
               <span className="text-[18px] font-semibold tracking-[-0.02em]">RDrive</span>
               <Badge variant="secondary" className="h-4 px-1.5 text-[10px] text-muted-foreground">
-                v0.4
+                v{webVersion}
               </Badge>
             </a>
             <IconAction label={t('app.closeNavigation')} className="lg:hidden" onClick={() => setSidebarOpen(false)}>
