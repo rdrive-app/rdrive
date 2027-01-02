@@ -29,7 +29,7 @@ flutter run
 
 ## 版本号
 
-版本号在 `pubspec.yaml` 的 `version` 字段定义，格式为 `x.y.z+build`（当前 `0.2.0+2`）。首次打开会显示开屏 Logo、登录页与设置中的关于信息都读取此版本。
+v0.5.0 的 `pubspec.yaml` 声明为 `0.5.0+500`，加号后是基础构建号。设置页和设备注册使用 `lib/app_version.dart` 中的 `appVersion`，发布前应同步更新两处。
 
 ## 检查
 
@@ -104,9 +104,11 @@ CI 发布：在仓库 Secrets 中配置以下变量，工作流会把密钥库�
 - 先复用 CI 验证项目。
 - 然后构建 Android arm64 release APK，产物名 `rdrive-vX.Y.Z-android-arm64.apk`。
 - 推送到 `v*` 标签时自动创建 / 更新 GitHub Release 并附加 APK；手动触发只生成 Actions artifact（保留 7 天），不创建 Release。
-- 构建时以工作流运行号作为 `--build-number`（`github.run_number`），因此每次发布的 versionCode 递增。
+- 标签构建使用去掉 `v` 的标签名作为 `--build-name`，手动构建读取 `pubspec.yaml`。`--build-number` 为基础构建号加 `GITHUB_RUN_NUMBER`，例如基础值为 500、运行序号为 12 时传入 512。
 
 ## 安装
+
+从 [App 发布页](https://github.com/rdrive-app/rdrive-app/releases) 下载与手机架构匹配的 ARM64 APK。将下方文件名替换为实际下载的文件名：
 
 ```bash
 adb install -r rdrive-vX.Y.Z-android-arm64.apk

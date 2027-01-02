@@ -55,7 +55,7 @@ RDrive 的 HTTP API 基路径为 `/api/v1`，健康检查为 `GET /api/v1/health
 | POST | `/nodes/folders` | 新建文件夹 |
 | GET | `/nodes/favorites` | 收藏列表 |
 | GET | `/nodes/recent` | 最近访问 |
-| GET | `/nodes/search` | 搜索 |
+| GET | `/nodes/search` | 在普通空间跨目录搜索文件名和文件夹名。传 `q`，可选 `limit` 和 `cursor`；下一页沿用原关键词和响应中的 `next_cursor` |
 | POST | `/nodes/archive/download` | 多选打包 ZIP 下载 |
 | POST | `/nodes/batch/copy` / `/nodes/batch/move` / `/nodes/batch/trash` | 批量复制 / 移动 / 删除（引用模式） |
 | GET | `/nodes/{id}/content` | 文件内容，支持 `Range` |
@@ -155,7 +155,15 @@ POST /vault/uploads/{id}/complete
 | POST | `/devices/assets/reconcile` | 设备媒体对账 |
 | GET | `/devices/sync/bootstrap` | 首次同步快照 |
 | GET | `/devices/sync/delta` | 增量拉取 |
-| POST | `/devices/sync/mutations` | 提交离线变更（幂等） |
+| POST | `/devices/sync/mutations` | 提交幂等变更；App v0.5.0 不使用此接口提交离线操作 |
+| GET / POST | `/devices/sync/profiles` | 列出或创建当前设备的同步配置 |
+
+### 同步快照协议 v2
+
+1. 请求 `GET /api/v1/devices/sync/bootstrap?protocol=2&limit=100`。首次请求不带快照 ID 和游标。
+2. 当 `has_more` 为真时，保留 `protocol=2`，传入同一个 `snapshot_id` 和上一页的 `next_cursor`（参数名为 `cursor`）。节点、集合和成员可能分布在不同页，不能根据某个数组为空判断结束。
+3. 收齐快照后，用 `high_water` 作为 `GET /api/v1/devices/sync/delta` 的 `after`，随后用返回的 `cursor` 继续拉取，直到 `has_more` 为假，再切换本地索引。
+4. 快照或增量游标失效（HTTP 410）时，保留旧索引供只读浏览，重新获取完整快照。
 
 ### 图床与 PicGo
 

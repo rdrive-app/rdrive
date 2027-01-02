@@ -32,7 +32,19 @@ docker compose up -d
 
 两个服务共用同一个数据目录：宿主机 `./rdrive-data` 挂载到容器 `/data`，备份目录挂载到容器 `/data/backups`。可通过 `.env` 中的 `RDRIVE_HOST_DATA_DIR` 改为其他路径（例如 `/srv/rdrive/data`）；备份目录默认位于 `<RDRIVE_HOST_DATA_DIR>/backups`，设置 `RDRIVE_HOST_BACKUP_DIR` 可改为其他宿主机目录。通过 `RDRIVE_VERSION` 固定镜像版本，默认使用 `latest`。
 
-常用维护命令：
+### 固定版本与升级
+
+准备升级到 v0.5.0 时，先备份数据库和文件，再在 Compose 项目根目录的 `.env` 中设置 `RDRIVE_VERSION=0.5.0`（不带 `v`）。保留原有数据和备份目录配置，执行：
+
+```bash
+docker compose pull && docker compose up -d
+docker compose ps
+curl -fsS http://127.0.0.1:2778/api/v1/health
+```
+
+如果修改了 `RDRIVE_PORT`，请替换最后一行的端口。确认返回的 `status` 为 `ok`、`version` 为 `0.5.0`。若仍是旧版，检查当前 shell 是否设置了覆盖 `.env` 的 `RDRIVE_VERSION`。
+
+### 常用维护命令
 
 ```bash
 docker compose ps

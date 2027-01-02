@@ -56,7 +56,7 @@ RDrive 内置一个可选的图床模块，既可以在网页中上传图片，�
 https://drive.example.com/i/FSVo48a2.png
 ```
 
-的特性：
+v0.5.0 起，压缩新上传的图片时，短链保留上传时的扩展名。例如上传 PNG 后，地址仍可能以 `.png` 结尾，但返回的内容是 WebP，响应头为 `Content-Type: image/webp`。迁移或下载时请以响应头判断格式，不要只看后缀。
 
 - 短链由随机字符串加扩展名组成，更简洁且便于迁移。
 - 访问 `/i/{短链}.{扩展名}` 返回带正确 `Content-Type` 的图片本身，`Cache-Control` 为不可变缓存，并支持 `ETag` / `If-None-Match` 与 `Range`。

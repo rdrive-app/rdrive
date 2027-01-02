@@ -176,7 +176,7 @@ rdrive-jobs ──► rdrive-application
 
 ## 同步与实时事件
 
-- 设备通过 `devices/sync/bootstrap` 获取初始快照，随后用 `devices/sync/delta` 拉取变更、`devices/sync/mutations` 提交离线操作。
+- App 通过 `devices/sync/bootstrap` 获取目录快照，随后用 `devices/sync/delta` 拉取变更。v0.5.0 的普通空间在断网时只读，不会通过 `devices/sync/mutations` 回放离线操作。详见[设备与同步](/reference/api#设备与同步)。
 - 每个变更写入 `sync_changes` 并带自增序列；删除产生墓碑，避免其他设备“复活”已删除内容。
 - 领域写入同时产生 `outbox_events`，由处理逻辑推送到 SSE（`/api/v1/events`），或用于同步通知。
 - `request_results` 保证同一设备请求重放不会重复执行。
