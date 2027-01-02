@@ -1689,20 +1689,18 @@ paths:
           schema: { type: integer, minimum: 1, maximum: 500, default: 200 }
       responses:
         "200":
-          description: 引导数据
+          description: |-
+            协议 1 返回完整数据与数字游标。协议 2 首次只传 protocol=2 和可选的 limit。
+            后续请求保留 protocol=2，传入 snapshot_id 和上一页的 next_cursor 作为 cursor。
+            节点、集合、成员可分布在不同页，三组数组均可能为空。依据 has_more 判断是否继续。
+            收齐所有页后，以 high_water 作为 delta 的 after 参数，补齐增量后切换本地目录。
+            快照或增量游标过期时保留当前可读目录及待同步操作，重新获取快照。
           content:
             application/json:
               schema:
-                type: object
-                required: [cursor, nodes, collections]
-                properties:
-                  cursor: { type: integer, format: int64 }
-                  nodes:
-                    type: array
-                    items: { $ref: "#/components/schemas/Node" }
-                  collections:
-                    type: array
-                    items: { $ref: "#/components/schemas/Collection" }
+                oneOf:
+                  - { $ref: "#/components/schemas/SyncBootstrapV1" }
+                  - { $ref: "#/components/schemas/SyncBootstrapV2" }
         "410":
           description: 协议 2 快照已过期或不存在；error.code 为 resync_required
   /devices/sync/delta:
@@ -2993,6 +2991,43 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    SyncBootstrapV1:
+      type: object
+      required: [cursor, nodes, collections]
+      properties:
+        cursor: { type: integer, format: int64 }
+        nodes:
+          type: array
+          items: { $ref: "#/components/schemas/Node" }
+        collections:
+          type: array
+          items: { $ref: "#/components/schemas/Collection" }
+    SyncBootstrapV2:
+      type: object
+      required: [snapshot_id, high_water, expires_at, next_cursor, has_more, nodes, collections, members]
+      properties:
+        snapshot_id: { type: string, description: 同一设备的后续分页使用相同快照标识 }
+        high_water: { type: integer, format: int64, description: 冻结快照的增量起点，所有分页保持一致 }
+        expires_at: { type: string, format: date-time }
+        next_cursor:
+          type: [string, "null"]
+          description: 后续分页使用此不透明游标，末页为 null
+        has_more: { type: boolean, description: 仅当 next_cursor 非空时为 true }
+        nodes:
+          type: array
+          items: { $ref: "#/components/schemas/Node" }
+        collections:
+          type: array
+          items: { $ref: "#/components/schemas/Collection" }
+        members:
+          type: array
+          items:
+            type: object
+            required: [collection_id, asset_id, added_at]
+            properties:
+              collection_id: { type: string }
+              asset_id: { type: string }
+              added_at: { type: string, format: date-time }
     Credentials:
       type: object
       required: [username, password]
